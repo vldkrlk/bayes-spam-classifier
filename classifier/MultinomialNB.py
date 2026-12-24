@@ -1,33 +1,63 @@
+from collections import Counter
+
 import numpy as np
 
-class MultinomialNB():
+from transformation import BagOfWords
 
-    vocab = []
-    prior = np.array()
-    classes = np.array()
+class MultinomialNB:
+    def __init__(self, labels: list[int]):
+        self.labels = labels
+        self.doc_counts = Counter() 
+        self.vocab = {}
 
-    is_fit = False
-
-    def __init__(self, classes):
-        self.classes = classes
-        pass
+        self._bag_args = {"max_length": 20} 
+        self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in labels])
 
     def fit(self, x, y, classes):
-        """Fits the model, more later...
-        """
-        pass
+        """Fits the model"""
+        raise NotImplementedError()
 
-    def partial_fit(self, x, y, classes=None):
-        pass
+    def partial_fit(self, doc: str, label: int):
+        if label not in self.labels:
+            raise ValueError(f"Invalid label {label}")
 
-    def predict(self, doc):
-        """ Predicts the class 
-        """
-        if not is_fit:
-            raise RuntimeError()
+        doc_bag = BagOfWords(**self._bag_args)
+        doc_bag.put(doc)
+        
+        self._update_vocab(doc_bag)
+        self.bags[label] += doc_bag
+
+        self.doc_counts[label] += 1
+
+    def predict(self, doc: str):
+        """ Returns probabilities of each class for the given document. """
+        words = doc.split(" ")
+
+        prior = np.array(list(self.doc_counts.values()), dtype=float)
+        prior = prior / prior.sum()
+
+        log_probs = prior
+        log_probs = np.log(log_probs)
+        vocabulary = set(self.vocab.keys())
+        
+        for w in words:
+            if w not in vocabulary:
+                continue
+
+            for label in self.labels:
+                count = self.bags[label].get(w, abs=True)
+                w_prob = (count + 1) / (len(vocabulary) + self.bags[label].total()) # Laplace smoothing
+                log_probs[label] += np.log(w_prob)
+
+        result = np.exp(log_probs - log_probs.max())
+        return result / result.sum()
 
     def load(self, path: str):
-        """Loads pretrained model
-        """
-        pass
+        """Loads pretrained model"""
+        raise NotImplementedError()
+    
+    def _update_vocab(self, bag):
+        for w, _ in bag:
+            if w not in self.vocab:
+                self.vocab[w] = len(self.vocab)
 

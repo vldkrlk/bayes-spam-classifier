@@ -8,6 +8,7 @@ import logging
 from bs4 import BeautifulSoup 
 
 from transformation import BagOfWords
+from classifier import MultinomialNB
 
 def get_email(path: Path) -> str | None:
     parser = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
@@ -29,10 +30,13 @@ def get_email(path: Path) -> str | None:
     return email
 
 def main():
-    ham_dir = Path("data/ham/")
-    spam_dir = Path("data/spam/")
+    spam_path = "data/spam/"
+    ham_path = "data/ham/"
 
-    bag = BagOfWords(max_length=40)
+    ham_dir = Path(ham_path)
+    spam_dir = Path(spam_path)
+
+    nb = MultinomialNB([0, 1])
 
     for path in chain(ham_dir.glob("*"), spam_dir.glob("*")):
         try:
@@ -40,14 +44,17 @@ def main():
         except Exception:
             logging.warning("Couldn't parse email body %s/%s", path.parent, path.name)
             continue
-        
+
         if email is None:
             logging.warning("Body is empty %s/%s", path.parent, path.name)
             continue
         
-        bag.put(email)
-                        
-    print(bag)
+        label = 1 if path.parent == spam_dir else 0
+
+        nb.partial_fit(email, label)
+    
+    email = get_email(Path("data/test_ham/0002.b3120c4bcbf3101e661161ee7efcb8bf"))
+    print(nb.predict(email))
 
 if __name__ == '__main__':
     main()
