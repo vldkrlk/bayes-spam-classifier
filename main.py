@@ -8,6 +8,7 @@ import logging
 from bs4 import BeautifulSoup 
 
 from classifier import MultinomialNB
+from utils.dataset import train_test_split
 
 def get_email(path: Path) -> str | None:
     parser = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
@@ -56,11 +57,16 @@ def main():
         documents.append(email)
         labels.append(label)
     
-    nb.fit(documents, labels)
+    x_train, x_test, y_train, y_test = train_test_split(documents, labels, 0.2)
+    nb.fit(x_train, y_train)
+    
+    correct = 0
+    for doc, label in zip(x_test, y_test):
+        predicted, probs = nb.predict(doc)
+        if predicted == label:
+            correct += 1
 
-    email = get_email(Path("data/test_ham/0002.b3120c4bcbf3101e661161ee7efcb8bf"))
-    print(nb.predict(email))
-
+    print(f"Correct: {correct}, incorrect: {len(y_test) - correct}, {correct / len(y_test) * 100}%")
 
 if __name__ == '__main__':
     main()
