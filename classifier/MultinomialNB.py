@@ -31,10 +31,12 @@ class MultinomialNB:
         self.doc_counts[label] += 1
 
     def predict(self, doc: str):
-        """ Returns probabilities of each class for the given document. """
+        """ Returns predicted label and probabilities of each class for the given document. """
         words = doc.split(" ")
-
-        prior = np.array(list(self.doc_counts.values()), dtype=float)
+        
+        prior = np.zeros(len(self.labels))
+        for i, count in self.doc_counts.items():
+            prior[i] = count
         prior = prior / prior.sum()
 
         log_probs = prior
@@ -51,7 +53,9 @@ class MultinomialNB:
                 log_probs[label] += np.log(w_prob)
 
         result = np.exp(log_probs - log_probs.max())
-        return result / result.sum()
+        result = result / result.sum()
+
+        return self.labels[np.argmax(result)], result
 
     def load(self, path: str):
         """Loads pretrained model"""
