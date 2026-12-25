@@ -7,7 +7,6 @@ import logging
 
 from bs4 import BeautifulSoup 
 
-from transformation import BagOfWords
 from classifier import MultinomialNB
 
 def get_email(path: Path) -> str | None:
