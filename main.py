@@ -37,6 +37,9 @@ def main():
 
     nb = MultinomialNB([0, 1])
 
+    documents = []
+    labels = []
+
     for path in chain(ham_dir.glob("*"), spam_dir.glob("*")):
         try:
             email = get_email(path)
@@ -50,10 +53,14 @@ def main():
         
         label = 1 if path.parent == spam_dir else 0
 
-        nb.partial_fit(email, label)
+        documents.append(email)
+        labels.append(label)
     
+    nb.fit(documents, labels)
+
     email = get_email(Path("data/test_ham/0002.b3120c4bcbf3101e661161ee7efcb8bf"))
     print(nb.predict(email))
+
 
 if __name__ == '__main__':
     main()

@@ -13,9 +13,10 @@ class MultinomialNB:
         self._bag_args = {"max_length": 20} 
         self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in labels])
 
-    def fit(self, x, y, classes):
+    def fit(self, documents: list[str], labels:list[int]):
         """Fits the model"""
-        raise NotImplementedError()
+        for doc, label in zip(documents, labels):
+            self.partial_fit(doc, label)
 
     def partial_fit(self, doc: str, label: int):
         if label not in self.labels:
