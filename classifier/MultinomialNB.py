@@ -8,7 +8,7 @@ class MultinomialNB:
     def __init__(self, labels: list[int]):
         self.labels = labels
         self.doc_counts = Counter() 
-        self.vocab = {}
+        self.vocab = []
 
         self._bag_args = {"max_length": 20} 
         self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in labels])
@@ -41,15 +41,14 @@ class MultinomialNB:
 
         log_probs = prior
         log_probs = np.log(log_probs)
-        vocabulary = set(self.vocab.keys())
         
         for w in words:
-            if w not in vocabulary:
+            if w not in self.vocab:
                 continue
 
             for label in self.labels:
                 count = self.bags[label].get(w, abs=True)
-                w_prob = (count + 1) / (len(vocabulary) + self.bags[label].total()) # Laplace smoothing
+                w_prob = (count + 1) / (len(self.vocab) + self.bags[label].total()) # Laplace smoothing
                 log_probs[label] += np.log(w_prob)
 
         result = np.exp(log_probs - log_probs.max())
@@ -95,5 +94,5 @@ class MultinomialNB:
     def _update_vocab(self, bag):
         for w, _ in bag:
             if w not in self.vocab:
-                self.vocab[w] = len(self.vocab)
+                self.vocab.append(w)
 
