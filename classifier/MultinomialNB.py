@@ -60,7 +60,38 @@ class MultinomialNB:
     def load(self, path: str):
         """Loads pretrained model"""
         raise NotImplementedError()
-    
+
+    def score(self, x: list[str], y: list[int]):
+        predicted = [self.predict(doc)[0] for doc in x]
+
+        tp = tn = 0
+        fp = fn = 0
+
+        for i, label in enumerate(predicted):
+            match(y[i], label):
+                case (1, 1):
+                    tp += 1
+                case (0, 0):
+                    tn += 1
+                case (0, 1):
+                    fp += 1
+                case (1, 0):
+                    fn += 1
+        
+        accuracy = (tp + tn) / (tp + tn + fp + fn)
+        recall = tp / (tp + fn)
+        precision = tp / (tp + fp)
+
+        return {
+                "true_positives": tp,
+                "true_negatives": tn,
+                "false_positives": fp,
+                "false_negatives": fn,
+                "accuracy": accuracy,
+                "recall": recall,
+                "precision": precision
+        }
+
     def _update_vocab(self, bag):
         for w, _ in bag:
             if w not in self.vocab:

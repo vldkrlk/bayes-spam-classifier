@@ -59,14 +59,7 @@ def main():
     
     x_train, x_test, y_train, y_test = train_test_split(documents, labels, 0.2)
     nb.fit(x_train, y_train)
-    
-    correct = 0
-    for doc, label in zip(x_test, y_test):
-        predicted, probs = nb.predict(doc)
-        if predicted == label:
-            correct += 1
-
-    print(f"Correct: {correct}, incorrect: {len(y_test) - correct}, {correct / len(y_test) * 100}%")
+    print(nb.score(x_test, y_test))
 
 if __name__ == '__main__':
     main()
