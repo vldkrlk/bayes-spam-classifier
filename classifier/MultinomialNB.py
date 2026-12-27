@@ -5,12 +5,12 @@ import numpy as np
 from transformation import BagOfWords
 
 class MultinomialNB:
-    def __init__(self, labels: list[int]):
+    def __init__(self, labels: list[int], *, max_length=20):
         self.labels = labels
         self.doc_counts = Counter() 
         self.vocab = []
 
-        self._bag_args = {"max_length": 20} 
+        self._bag_args = {"max_length": max_length} 
         self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in labels])
 
     def fit(self, documents: list[str], labels: list[int]):
