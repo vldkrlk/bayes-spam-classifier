@@ -42,13 +42,15 @@ class MultinomialNB:
         log_probs = prior
         log_probs = np.log(log_probs)
         
+        total_words = dict([(label, self.bags[label].total()) for label in self.labels]) 
+
         for w in words:
             if w not in self.vocab:
                 continue
 
             for label in self.labels:
                 count = self.bags[label].get(w, abs=True)
-                w_prob = (count + 1) / (len(self.vocab) + self.bags[label].total()) # Laplace smoothing
+                w_prob = (count + 1) / (len(self.vocab) + total_words[label]) # Laplace smoothing
                 log_probs[label] += np.log(w_prob)
 
         result = np.exp(log_probs - log_probs.max())
