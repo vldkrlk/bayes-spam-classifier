@@ -9,6 +9,7 @@ class MultinomialNB:
         self.labels = labels
         self.doc_counts = Counter() 
         self.vocab = []
+        self.is_ready = False
 
         self._bag_args = {"max_length": max_length} 
         self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in labels])
@@ -24,6 +25,8 @@ class MultinomialNB:
         if label not in self.labels:
             raise ValueError(f"Invalid label {label}")
 
+        self.is_ready = True
+
         doc_bag = BagOfWords(**self._bag_args)
         doc_bag.put(doc)
         
@@ -34,6 +37,10 @@ class MultinomialNB:
 
     def predict(self, doc: str):
         """ Returns predicted label and probabilities of each class for the given document. """
+
+        if not self.is_ready:
+            raise RuntimeError("Model is not fitted.")
+
         words = doc.split(" ")
         
         prior = np.zeros(len(self.labels))
@@ -99,6 +106,7 @@ class MultinomialNB:
         self.doc_counts = Counter() 
         self.vocab = []
 
+        self.is_ready = False
         self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in self.labels])
 
     def _update_vocab(self, bag):
