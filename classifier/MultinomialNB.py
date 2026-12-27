@@ -15,6 +15,8 @@ class MultinomialNB:
 
     def fit(self, documents: list[str], labels: list[int]):
         """Fits the model"""
+        self.reset_model()
+
         for doc, label in zip(documents, labels, strict=True):
             self.partial_fit(doc, label)
 
@@ -92,6 +94,12 @@ class MultinomialNB:
                 "recall": recall,
                 "precision": precision
         }
+    
+    def reset_model(self):
+        self.doc_counts = Counter() 
+        self.vocab = []
+
+        self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in self.labels])
 
     def _update_vocab(self, bag):
         for w, _ in bag:
