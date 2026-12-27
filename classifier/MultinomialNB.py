@@ -78,10 +78,10 @@ class MultinomialNB:
                 case (1, 0):
                     fn += 1
         
-        accuracy = (tp + tn) / (tp + tn + fp + fn)
-        recall = tp / (tp + fn)
-        precision = tp / (tp + fp)
-
+        accuracy = (tp + tn) / (tp + tn + fp + fn) if tp + fn + fp + tn != 0 else 0
+        recall = tp / (tp + fn) if tp + fn != 0 else 0
+        precision = tp / (tp + fp) if tp + fp != 0 else 0
+ 
         return {
                 "true_positives": tp,
                 "true_negatives": tn,
