@@ -7,7 +7,7 @@ from transformation import BagOfWords
 class MultinomialNB:
     def __init__(self, labels: list[int], *, max_length=20):
         self.labels = labels
-        self.labels_map = dict([(label, idx) for idx, label in enumerate(self.labels)])
+        self.labels_map = {label: idx for idx, label in enumerate(self.labels)} 
         self._bag_args = {"max_length": max_length} 
 
         self.reset_model()
@@ -17,7 +17,7 @@ class MultinomialNB:
         self.vocab = set()
 
         self.is_ready = False
-        self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in self.labels])
+        self.bags = {label: BagOfWords(**self._bag_args) for label in self.labels} 
 
     def fit(self, documents: list[str], labels: list[int]):
         """Fits the model"""
@@ -56,7 +56,7 @@ class MultinomialNB:
         log_probs = prior
         log_probs = np.log(log_probs)
         
-        total_words = dict([(label, self.bags[label].total()) for label in self.labels]) 
+        total_words = {label: self.bags[label].total() for label in self.labels} 
 
         for w in words:
             if w not in self.vocab:
