@@ -78,10 +78,6 @@ class MultinomialNB:
 
     def score(self, x: list[str], y: list[int], *, positive=1):
         predicted = [self.predict(doc)[0] for doc in x]
-
-        tp = tn = 0
-        fp = fn = 0
-
         counts = Counter((t == positive, p == positive) for t, p in zip(y, predicted, strict=True))
 
         tp, tn = counts[True, True], counts[False, False]
