@@ -15,7 +15,7 @@ def get_email(path: Path) -> str | None:
     email = body.get_content()
      
     if body.get_content_type() == "text/html":
-        email = BeautifulSoup(email, "html.parser").get_text()
+        email = BeautifulSoup(email, "html.parser").get_text(separator=" ")
 
     return email
 
