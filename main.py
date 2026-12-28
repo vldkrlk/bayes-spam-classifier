@@ -7,8 +7,8 @@ from utils.dataset import train_test_split
 from utils.email import get_email, clean_text
 
 def main():
-    spam_path = "data/spam/"
-    ham_path = "data/ham/"
+    spam_path = "data/spam"
+    ham_path = "data/ham"
 
     ham_dir = Path(ham_path)
     spam_dir = Path(spam_path)

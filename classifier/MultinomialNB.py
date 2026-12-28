@@ -63,7 +63,7 @@ class MultinomialNB:
                 continue
 
             for label in self.labels:
-                count = self.bags[label].get(w, abs=True)
+                count = self.bags[label].get(w)
                 w_prob = (count + 1) / (len(self.vocab) + total_words[label]) # Laplace smoothing
                 log_probs[self.labels_map[label]] += np.log(w_prob)
 
