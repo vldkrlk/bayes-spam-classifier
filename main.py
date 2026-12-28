@@ -22,12 +22,12 @@ def get_email(path: Path) -> str | None:
     if body.get_content_type() == "text/html":
         email = BeautifulSoup(email, "html.parser").get_text()
 
-    email = re.sub(r'[^a-zA-Z\s]', '', email)
-    email = re.sub(r'\s+', ' ', email).strip()
-
-    email = email.lower()
-
     return email
+
+def clean_text(text: str) -> str:
+    text = text.replace("'", "").replace("’", "")
+    text = re.sub(r"[^a-zA-Z]+", " ", text)
+    return text.strip().lower()
 
 def main():
     spam_path = "data/spam/"
@@ -54,7 +54,7 @@ def main():
         
         label = 1 if path.parent == spam_dir else 0
 
-        documents.append(email)
+        documents.append(clean_text(email))
         labels.append(label)
     
     x_train, x_test, y_train, y_test = train_test_split(documents, labels, 0.2)
