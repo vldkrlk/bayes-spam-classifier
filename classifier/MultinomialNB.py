@@ -14,7 +14,7 @@ class MultinomialNB:
 
     def reset_model(self):
         self.doc_counts = Counter() 
-        self.vocab = []
+        self.vocab = set()
 
         self.is_ready = False
         self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in self.labels])
@@ -104,6 +104,5 @@ class MultinomialNB:
 
     def _update_vocab(self, bag):
         for w, _ in bag:
-            if w not in self.vocab:
-                self.vocab.append(w)
+            self.vocab.add(w)
 
