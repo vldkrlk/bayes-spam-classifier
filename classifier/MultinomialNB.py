@@ -7,12 +7,17 @@ from transformation import BagOfWords
 class MultinomialNB:
     def __init__(self, labels: list[int], *, max_length=20):
         self.labels = labels
+        self.labels_map = dict([(label, idx) for idx, label in enumerate(self.labels)])
+        self._bag_args = {"max_length": max_length} 
+
+        self.reset_model()
+
+    def reset_model(self):
         self.doc_counts = Counter() 
         self.vocab = []
-        self.is_ready = False
 
-        self._bag_args = {"max_length": max_length} 
-        self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in labels])
+        self.is_ready = False
+        self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in self.labels])
 
     def fit(self, documents: list[str], labels: list[int]):
         """Fits the model"""
@@ -45,7 +50,7 @@ class MultinomialNB:
         
         prior = np.zeros(len(self.labels))
         for i, count in self.doc_counts.items():
-            prior[i] = count
+            prior[self.labels_map[i]] = count
         prior = prior / prior.sum()
 
         log_probs = prior
@@ -60,7 +65,7 @@ class MultinomialNB:
             for label in self.labels:
                 count = self.bags[label].get(w, abs=True)
                 w_prob = (count + 1) / (len(self.vocab) + total_words[label]) # Laplace smoothing
-                log_probs[label] += np.log(w_prob)
+                log_probs[self.labels_map[label]] += np.log(w_prob)
 
         result = np.exp(log_probs - log_probs.max())
         result = result / result.sum()
@@ -71,22 +76,16 @@ class MultinomialNB:
         """Loads pretrained model"""
         raise NotImplementedError()
 
-    def score(self, x: list[str], y: list[int]):
+    def score(self, x: list[str], y: list[int], *, positive=1):
         predicted = [self.predict(doc)[0] for doc in x]
 
         tp = tn = 0
         fp = fn = 0
 
-        for i, label in enumerate(predicted):
-            match(y[i], label):
-                case (1, 1):
-                    tp += 1
-                case (0, 0):
-                    tn += 1
-                case (0, 1):
-                    fp += 1
-                case (1, 0):
-                    fn += 1
+        counts = Counter((t == positive, p == positive) for t, p in zip(y, predicted, strict=True))
+
+        tp, tn = counts[True, True], counts[False, False]
+        fp, fn = counts[False, True], counts[True, False]
         
         accuracy = (tp + tn) / (tp + tn + fp + fn) if tp + fn + fp + tn != 0 else 0
         recall = tp / (tp + fn) if tp + fn != 0 else 0
@@ -102,12 +101,6 @@ class MultinomialNB:
                 "precision": precision
         }
     
-    def reset_model(self):
-        self.doc_counts = Counter() 
-        self.vocab = []
-
-        self.is_ready = False
-        self.bags = dict([(label, BagOfWords(**self._bag_args)) for label in self.labels])
 
     def _update_vocab(self, bag):
         for w, _ in bag:
