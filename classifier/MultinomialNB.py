@@ -97,6 +97,11 @@ class MultinomialNB:
                 "precision": precision
         }
     
+    def report(self, x: list[str], y: list[int]):
+        print(f"| {"":<2} | {"Accuracy":<9} | {"Recall":<7} | {"Precision":<10} |")
+        for label in self.labels:
+            s = self.score(x, y, positive=label)
+            print(f"| {label:<2} | {s['accuracy']:<9.3f} | {s['recall']:<7.3f} | {s['precision']:<10.3f} |")
 
     def _update_vocab(self, bag):
         for w, _ in bag:

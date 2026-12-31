@@ -36,7 +36,7 @@ def main():
     
     x_train, x_test, y_train, y_test = train_test_split(documents, labels, 0.2)
     nb.fit(x_train, y_train)
-    print(nb.score(x_test, y_test))
+    nb.report(x_test, y_test)
 
 if __name__ == '__main__':
     main()
