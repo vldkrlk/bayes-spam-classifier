@@ -72,7 +72,7 @@ python main.py
 Compare with scikit-learn:
 
 ```bash
-pip install -r requirements-dev.txt
+pip install scikit-learn==1.10.0
 python compare.py
 ```
 
