@@ -27,7 +27,7 @@ class BagOfWords():
         for word, count in self.get_top(n):
             print(word, count)
 
-    def __repr__(self):
+    def __str__(self):
         return f"Total words: {self.total()}\n{"\n".join([f"{word}, {count}" for word, count in self.get_top(10)])}\n..." 
     
     def __iter__(self):
