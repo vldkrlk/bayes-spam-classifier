@@ -1,2 +1,2 @@
-numpy
-beautifulsoup4
+numpy==2.5.5
+beautifulsoup4==4.15.0
